@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@iconify/vue": "^5.0.5",
     "@nuxt/ui": "^4.2.1",
     "@nuxtjs/mdc": "^0.18.4",
     "axios": "^1.12.2",
@@ -19,6 +20,10 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
+    "@iconify-json/iconoir": "^1.2.12",
+    "@iconify-json/lucide": "^1.2.157",
+    "@iconify-json/solar": "^1.2.16",
+    "@iconify/utils": "^3.1.7",
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^24.6.0",
     "@vitejs/plugin-vue": "^6.0.1",
