@@ -14,7 +14,10 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
         names: [
             'sun-linear', 'moon-stars-linear', // theme toggle, referenced again in ui.icons of vite.config.ts
             'bolt-linear',
-            'chat-line-line-duotone',
+            'chat-square-check-line-duotone',
+            'chat-square-line-line-duotone',
+            'chat-square-warning-line-duotone',
+            'cloud-bolt-minimalistic-line-duotone',
             'confetti-line-duotone',
             'copy-line-duotone',
             'crown-linear',
@@ -28,6 +31,7 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'meditation-round-line-duotone',
             'paper-bin-line-duotone',
             'refresh-linear',
+            'square-share-line-linear',
             'stop-circle-line-duotone',
             'ticket-line-duotone',
         ],

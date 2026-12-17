@@ -24,6 +24,8 @@ export class Status {
 export class Comments {
     resolvedCount: number = 0
     unresolvedCount: number = 0
+    ownResolvedCount: number = 0
+    ownUnresolvedCount: number = 0
 }
 
 

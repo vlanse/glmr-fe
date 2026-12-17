@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import {h, resolveComponent} from 'vue'
 import type {TableColumn, TableRow} from '@nuxt/ui'
-import {MergeRequest, User, Issue, Link} from '../model/mr.ts'
+import {MergeRequest, User, Issue, Link, Comments} from '../model/mr.ts'
 import {useMrUpdate} from "../stores/mrUpdate.ts";
 import axios from "axios";
 
@@ -330,12 +330,13 @@ const columns: TableColumn<MergeRequest>[] = [
       }
 
       if (mr.comments && mr.comments.unresolvedCount > 0) {
+        const {icon, tooltip} = commentsState(mr.comments)
         children.push(
             h('div', {class: 'flex flex-row gap-x-1'},
                 [
                   h('div', {}, mr.comments.unresolvedCount),
-                  h(TooltipComponent, {text: 'has unresolved discussions', ui: {content: 'z-25'}},
-                      () => [h(IconComponent, {name: 'i-solar:chat-line-line-duotone', class: 'size-5 text-neutral'},)],
+                  h(TooltipComponent, {text: tooltip, ui: {content: 'z-25'}},
+                      () => [h(IconComponent, {name: icon, class: 'size-5 text-neutral'},)],
                   )
                 ],
             )
@@ -402,6 +403,16 @@ const columns: TableColumn<MergeRequest>[] = [
     }
   }
 ]
+
+function commentsState(comments: Comments): { icon: string, tooltip: string } {
+    if (comments.ownUnresolvedCount > 0) {
+        return {icon: 'i-solar:chat-square-warning-line-duotone', tooltip: 'has unresolved discussions, including yours'}
+    }
+    if (comments.ownResolvedCount > 0) {
+        return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
+    }
+    return {icon: 'i-solar:chat-square-line-line-duotone', tooltip: 'has unresolved discussions'}
+}
 
 async function openInEditor(projectID: number): Promise<boolean> {
   return await axios.post(
