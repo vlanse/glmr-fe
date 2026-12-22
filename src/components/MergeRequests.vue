@@ -18,7 +18,7 @@ import {h, resolveComponent} from 'vue'
 import type {TableColumn, TableRow} from '@nuxt/ui'
 import {MergeRequest, User, Issue, Link, Comments} from '../model/mr.ts'
 import {useMrUpdate} from "../stores/mrUpdate.ts";
-import axios from "axios";
+import {openProject} from '../api/editor.ts'
 
 const AvatarComponent = resolveComponent('UAvatar')
 const AvatarGroupComponent = resolveComponent('UAvatarGroup')
@@ -188,7 +188,7 @@ const columns: TableColumn<MergeRequest>[] = [
               to: '',
               onClick: () => {
                 mrUpdate.markMRViewed(mr)
-                openInEditor(mr.project.id)
+                openProject(mr.project.id)
               },
             })],
         ))
@@ -412,15 +412,6 @@ function commentsState(comments: Comments): { icon: string, tooltip: string } {
         return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
     }
     return {icon: 'i-solar:chat-square-line-line-duotone', tooltip: 'has unresolved discussions'}
-}
-
-async function openInEditor(projectID: number): Promise<boolean> {
-  return await axios.post(
-      'http://localhost:8082/editor/v1/OpenProject',
-      {
-        "projectId": projectID,
-      },
-  )
 }
 
 function onSelect(_: Event, row: TableRow<MergeRequest>,) {
