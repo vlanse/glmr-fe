@@ -80,3 +80,10 @@ export class Group {
     mergeRequests: MergeRequest[] = []
     summary: GroupSummary = new GroupSummary()
 }
+
+export interface MrFilter {
+    showOnlyMine: boolean
+    skipApprovedByMe: boolean
+    butStillShowMine: boolean
+    doNotShowDrafts: boolean
+}

@@ -13,6 +13,8 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
         collection: solar,
         names: [
             'sun-linear', 'moon-stars-linear', // theme toggle, referenced again in ui.icons of vite.config.ts
+            'add-circle-linear',
+            'arrow-right-up-linear',
             'bolt-linear',
             'chat-square-check-line-duotone',
             'chat-square-line-line-duotone',
@@ -25,15 +27,19 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'filter-linear',
             'flame-line-duotone',
             'gift-line-duotone',
+            'grip-vertical-linear',
             'heart-broken-linear',
             'hourglass-line-duotone',
+            'info-circle-linear',
             'layers-line-duotone',
             'meditation-round-line-duotone',
             'paper-bin-line-duotone',
             'refresh-linear',
+            'settings-linear',
             'square-share-line-linear',
             'stop-circle-line-duotone',
             'ticket-line-duotone',
+            'trash-bin-trash-linear',
         ],
     },
     iconoir: {
@@ -49,6 +55,7 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'chevron-down',
             'check',
             'circle-alert',
+            'x', // Modal close button, tag delete in InputTags, Toast close button
         ],
     },
 }

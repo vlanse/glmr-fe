@@ -12,7 +12,8 @@ Vue 3 + Vite SPA that is the UI of **glmr**, a Go tool living in a separate repo
 
 ## Backend dependency
 
-- Every API call is hardcoded to `http://localhost:8082` (JSON POST, e.g. `/mr/v1/GetMergeRequests`, `/version/v1/GetVersion`, `/editor/v1/OpenProject`). No Vite proxy, no env override — the Go backend must be running locally or the UI just shows errors.
+- Every call to the backend goes through `src/api/`: one module per backend service, one function per endpoint, named after it (`getMergeRequests`, `getVersion`, `openProject`, `getSettings`, `updateSettings`). The address is set once in `src/api/client.ts` — `http://localhost:8082`, JSON POST. No Vite proxy, no env override: the Go backend must be running locally or the UI just shows errors. `apiErrorMessage()` there is what a failed call reports.
+- `src/api/settings.ts` is the only place that knows how the backend sends the settings (camelCase names, int64 as strings): its functions hand out and take the model.
 
 ## Generated files — do not hand-edit
 
@@ -24,10 +25,14 @@ Vue 3 + Vite SPA that is the UI of **glmr**, a Go tool living in a separate repo
 
 - Icon data is never fetched from `api.iconify.design`: `plugins/icons-subset.ts` (`NEEDED_ICONS` + `iconsSubsetPlugin`, wired in `vite.config.ts`) cuts a subset from `@iconify-json/{solar,iconoir,lucide}` at build time and serves it as virtual module `virtual:icons` (declared in `src/virtual-icons.d.ts`); `src/icons.ts` registers it via `addCollection` before the app mounts.
 - Adding an icon: append its name (without collection prefix) to `NEEDED_ICONS` in `plugins/icons-subset.ts`. A name missing from the list silently falls back to a CDN fetch — the build prints a warning listing missing names.
-- The `lucide` entries are defaults baked into Nuxt UI components (accordion chevron, checkbox check, form-field error alert, external-link arrow), not app icons.
+- The `lucide` entries are defaults baked into Nuxt UI components (accordion chevron, checkbox check, form-field error alert, external-link arrow, modal/toast close), not app icons.
 
 ## Layout
 
 - Flow: `src/main.ts` → `App.vue` (header, version banner, filter state) → `src/views/GroupsView.vue` (polls merge requests on an interval, kept alive) → `src/components/MergeRequests.vue` / `DiffSummary.vue`.
+- Settings: the components live in `src/components/settings/`. The gear button in the header opens `SettingsModal.vue` (the chrome and the footer only), which holds `SettingsForm.vue` (the form, the tabs and the way to an error), which holds one component per config section: `SettingsGitlabSection.vue`, `SettingsGroups.vue`, and `SettingsIntegrationsTab.vue` with `SettingsJiraSection.vue`, `SettingsEditorSection.vue` and `SettingsProjectLinks.vue`. They edit `glmr-config.yaml` through the backend `settings/v1/GetSettings` and `UpdateSettings` — the tabs GitLab, Projects and Integrations, a single Save. The update replaces the whole config, so the modal always sends everything. The state is in `src/composables/useSettingsForm.ts`, the rules in `src/domain/settings.ts` (it also holds the names of the single fields, `SETTINGS_FIELD`), the form model in `src/model/settings.ts`.
+- Layers: `src/model/` is the shape of the data and carries no logic, `src/domain/` holds the pure rules about it, `src/api/` talks to the backend, `src/composables/` holds reactive state built on top of those. Dependencies go one way — components → composables → api → model — and components take the rules straight from `domain`.
+- Drag and drop there is `@formkit/drag-and-drop`, for the groups only: a list is registered with `dragAndDrop` from `@formkit/drag-and-drop/vue` and sorts its model by itself, dragging starts only from the generic `src/components/DragHandle.vue` (`data-drag-handle`), and nothing but the draggable nodes may be a direct child of a list element.
+- Nuxt UI gives overlays no z-index of their own while the header is `z-20`: `UModal` and `UPopover` need an explicit `z-*` in their `ui` (see `App.vue` and `SettingsModal.vue`).
 - Pinia stores in `src/stores/` (`mrFilter`, `mrUpdate`); shared types in `src/model/mr.ts`; `src/composables/useLogger.ts` for debug logging toggled via localStorage.
 - `vue-router` is in dependencies but no router exists — everything renders from `App.vue`; don't add routing assumptions.
