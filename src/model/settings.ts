@@ -36,14 +36,25 @@ export class ConfigJira {
     url: string = ""
 }
 
+// the kinds of editor integration, named as in the config file
+export type EditorKind = 'basic' | 'jetbrains-bridge'
+
 export class ConfigEditor {
-    cmd: string = ""
+    uid: number = ++lastUid
+    // null: a kind the backend does not know
+    kind: EditorKind | null
+    enabled: boolean = false
+    param: Record<string, string> = {}
+
+    constructor(kind: EditorKind | null = null) {
+        this.kind = kind
+    }
 }
 
 export class Config {
     gitlab: ConfigGitlab = new ConfigGitlab()
     jira: ConfigJira = new ConfigJira()
-    editor: ConfigEditor = new ConfigEditor()
+    editors: ConfigEditor[] = []
     showStarred: boolean = false
     groups: ConfigGroup[] = []
     projectLinks: ConfigProjectLink[] = []

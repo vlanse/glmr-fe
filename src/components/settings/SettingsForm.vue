@@ -26,7 +26,8 @@
 
       <template #integrations>
         <SettingsIntegrationsTab
-            v-model:jira="state.jira" v-model:editor="state.editor" v-model:project-links="state.projectLinks"
+            v-model:jira="state.jira" v-model:editors="state.editors" v-model:project-links="state.projectLinks"
+            :active="tab === 'integrations'"
             @changed="clearErrors"
         />
       </template>
@@ -49,7 +50,7 @@ const emit = defineEmits(['submit'])
 const TABS = [
   {value: 'gitlab', label: 'GitLab', prefixes: ['gitlab.']},
   {value: 'groups', label: 'Projects', prefixes: ['groups.']},
-  {value: 'integrations', label: 'Integrations', prefixes: ['jira.', 'editor.', 'projectLinks.']},
+  {value: 'integrations', label: 'Integrations', prefixes: ['jira.', 'editors.', 'projectLinks.']},
 ] as const
 
 const tab = ref<string>(TABS[0].value)

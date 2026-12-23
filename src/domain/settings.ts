@@ -1,6 +1,63 @@
-import type {Config} from '../model/settings.ts'
+import {ConfigEditor, type Config, type EditorKind} from '../model/settings.ts'
 
 export const RESERVED_PROJECT_ATTRS = ["id", "name", "path"]
+
+export interface EditorKindOption {
+    value: EditorKind
+    label: string
+    description: string
+}
+
+interface SelectOption {
+    value: string
+    label: string
+    description: string
+}
+
+// every kind the backend has: the settings show all of them
+export const EDITOR_KINDS: EditorKindOption[] = [
+    {value: "basic", label: "Any editor", description: "Opens editor with specified command with local path of a project."},
+    {value: "jetbrains-bridge", label: "JetBrains IDE", description: "Opens the merge request in a running IDE."},
+]
+
+// what the IDE does with the branch of the merge request; none when the config says nothing
+export const DEFAULT_CHECKOUT = "none"
+
+export const CHECKOUT_MODES: SelectOption[] = [
+    {value: "none", label: "None", description: "Only open the merge request"},
+    {value: "branch", label: "Branch", description: "Check out in the working tree"},
+    {value: "worktree", label: "Worktree", description: "Check out into a new worktree"},
+]
+
+// the form shows every kind with one active at a time: a kind without an entry gets a disabled
+// one, and of several enabled entries only the first stays on, the one the backend uses
+export function normalizeEditors(editors: ConfigEditor[]): void {
+    for (const {value} of EDITOR_KINDS) {
+        if (!editors.some((editor) => editor.kind === value)) {
+            editors.push(new ConfigEditor(value))
+        }
+    }
+    const active = editors.findIndex((editor) => editor.enabled)
+    editors.forEach((editor, index) => {
+        editor.enabled = index === active
+    })
+}
+
+// the backend uses the first enabled entry
+export function activeEditorKind(editors: ConfigEditor[]): EditorKind | null {
+    return editors.find((editor) => editor.enabled)?.kind ?? null
+}
+
+// one active at a time, an entry of a kind nobody knows included
+export function activateEditor(editors: ConfigEditor[], kind: EditorKind | null): void {
+    for (const editor of editors) {
+        editor.enabled = kind !== null && editor.kind === kind
+    }
+}
+
+export function editorParamField(index: number, key: string): string {
+    return `editors.${index}.param.${key}`
+}
 
 export function isUrl(value: string): boolean {
     return /^https?:\/\/\S+$/i.test(value.trim())
@@ -18,7 +75,6 @@ export const SETTINGS_FIELD = {
     gitlabBots: 'gitlab.bots',
     showStarred: 'showStarred',
     jiraUrl: 'jira.url',
-    editorCmd: 'editor.cmd',
 } as const
 
 export interface SettingsError {
@@ -85,6 +141,13 @@ export function validateSettings(config: Config): SettingsError[] {
                 }
             })
         })
+    })
+
+    // the active integration is the one that has to work
+    config.editors.forEach((editor, index) => {
+        if (editor.enabled && editor.kind === "basic" && (editor.param.cmd ?? "").trim() === "") {
+            add(editorParamField(index, "cmd"), "Command is required")
+        }
     })
 
     if (config.jira.url.trim() !== "" && !isUrl(config.jira.url)) {
