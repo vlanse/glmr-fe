@@ -1,6 +1,8 @@
 import {api} from './client.ts'
+import {editorKindFromApi, editorKindToApi} from './editor.ts'
 import {
     Config,
+    ConfigEditor,
     ConfigGroup,
     ConfigProject,
     ConfigProjectAttr,
@@ -10,11 +12,18 @@ import {
 interface ApiConfig {
     gitlab?: ApiGitlab
     jira?: { url?: string }
-    editor?: { cmd?: string }
+    editors?: ApiEditor[]
     showStarred?: boolean
     groups?: ApiGroup[]
     projectLinks?: ApiProjectLink[]
     configPath?: string // filled on read, ignored on write
+}
+
+interface ApiEditor {
+    // an EDITOR_KIND_* name
+    kind?: string
+    enabled?: boolean
+    param?: Record<string, string>
 }
 
 interface ApiGitlab {
@@ -57,7 +66,13 @@ function configFromApi(data: ApiConfig): Config {
     config.gitlab.token = data.gitlab?.token ?? ""
     config.gitlab.bots = [...(data.gitlab?.bots ?? [])]
     config.jira.url = data.jira?.url ?? ""
-    config.editor.cmd = data.editor?.cmd ?? ""
+    config.editors = (data.editors ?? []).map((apiEditor) => {
+        const editor = new ConfigEditor()
+        editor.kind = editorKindFromApi(apiEditor.kind)
+        editor.enabled = apiEditor.enabled ?? false
+        editor.param = {...(apiEditor.param ?? {})}
+        return editor
+    })
     config.showStarred = data.showStarred ?? false
     config.configPath = data.configPath ?? ""
 
@@ -98,7 +113,11 @@ function configToApi(config: Config): ApiConfig {
             bots: config.gitlab.bots.map((bot) => bot.trim()).filter((bot) => bot !== ""),
         },
         jira: {url: config.jira.url.trim()},
-        editor: {cmd: config.editor.cmd.trim()},
+        editors: config.editors.map((editor) => ({
+            kind: editor.kind === null ? 'EDITOR_KIND_UNSPECIFIED' : editorKindToApi(editor.kind),
+            enabled: editor.enabled,
+            param: editorParamToApi(editor),
+        })),
         showStarred: config.showStarred,
         groups: config.groups.map((group) => ({
             name: group.name.trim(),
@@ -118,6 +137,21 @@ function configToApi(config: Config): ApiConfig {
             template: link.template.trim(),
         })),
     }
+}
+
+// the request carries `param` as a whole: a key it lacks is removed from the config file,
+// so the keys no kind reads are sent back too, while a parameter the form emptied leaves it
+function editorParamToApi(editor: ConfigEditor): Record<string, string> {
+    const param = {...editor.param}
+    for (const key of ['cmd', 'checkout']) {
+        const value = (param[key] ?? '').trim()
+        if (value === '') {
+            delete param[key]
+        } else {
+            param[key] = value
+        }
+    }
+    return param
 }
 
 function projectIdFromApi(value: unknown): number | null {

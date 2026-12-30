@@ -51,8 +51,8 @@ const props = defineProps({
 
 const emit = defineEmits(['changed'])
 
-const localPathHint = 'Local path of the project. It is only needed to open the project in the local editor: ' +
-    'the editor command gets it in place of {project_path}.'
+const localPathHint = 'Local path of the project. It is only needed to open a merge request in the editor: ' +
+    'the command gets it in place of {project_path}, the JetBrains integration finds the project in the IDE by it.'
 
 function add() {
   projects.value.push(new ConfigProject())

@@ -1,6 +1,7 @@
 import {computed, ref} from 'vue'
 import {getSettings, updateSettings} from '../api/settings.ts'
 import {apiErrorMessage} from '../api/client.ts'
+import {normalizeEditors} from '../domain/settings.ts'
 import {Config} from '../model/settings.ts'
 
 // the state is created per call: a modal owns one instance for as long as it is open
@@ -18,7 +19,9 @@ export function useSettingsForm() {
         loading.value = true
         loadError.value = ''
         try {
-            config.value = await getSettings()
+            const loaded = await getSettings()
+            normalizeEditors(loaded.editors)
+            config.value = loaded
             loadedSnapshot = JSON.stringify(config.value)
         } catch (err: any) {
             loadError.value = apiErrorMessage(err)

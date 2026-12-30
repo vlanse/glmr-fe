@@ -18,7 +18,7 @@ import {h, resolveComponent} from 'vue'
 import type {TableColumn, TableRow} from '@nuxt/ui'
 import {MergeRequest, User, Issue, Link, Comments} from '../model/mr.ts'
 import {useMrUpdate} from "../stores/mrUpdate.ts";
-import {openProject} from '../api/editor.ts'
+import {useOpenProject} from '../composables/useOpenProject.ts'
 
 const AvatarComponent = resolveComponent('UAvatar')
 const AvatarGroupComponent = resolveComponent('UAvatarGroup')
@@ -36,6 +36,13 @@ const props = defineProps({
 })
 
 const mrUpdate = useMrUpdate()
+const {isOpen, open} = useOpenProject()
+
+async function openInEditor(mr: MergeRequest) {
+  if (await open(mr)) {
+    mrUpdate.markMRViewed(mr)
+  }
+}
 
 const columns: TableColumn<MergeRequest>[] = [
   {
@@ -177,19 +184,20 @@ const columns: TableColumn<MergeRequest>[] = [
       })
 
       if (mr.status.editorAvailable) {
+        // the call may take seconds while the IDE is found and asked
+        const pending = isOpen(mr)
         children.push(h(
             TooltipComponent,
-            {text: 'open project in local editor', ui: {content: 'z-25'}},
+            {text: pending ? 'opening in the editor' : 'open in local editor', ui: {content: 'z-25'}},
             () => [h(ButtonComponent, {
-              class: 'h-5 m-0 p-0 cursor-pointer',
+              class: pending ? 'h-5 m-0 p-0 animate-spin' : 'h-5 m-0 p-0 cursor-pointer',
               color: 'text-neutral',
               variant: 'ghost',
-              icon: "i-solar:meditation-round-line-duotone",
+              icon: pending ? 'i-lucide:loader-circle' : 'i-solar:meditation-round-line-duotone',
               to: '',
-              onClick: () => {
-                mrUpdate.markMRViewed(mr)
-                openProject(mr.project.id)
-              },
+              'aria-label': 'open in local editor',
+              disabled: pending,
+              onClick: () => openInEditor(mr),
             })],
         ))
       }
@@ -406,7 +414,7 @@ const columns: TableColumn<MergeRequest>[] = [
 
 function commentsState(comments: Comments): { icon: string, tooltip: string } {
     if (comments.ownUnresolvedCount > 0) {
-        return {icon: 'i-solar:chat-square-warning-line-duotone', tooltip: 'has unresolved discussions, including yours'}
+        return {icon: 'i-solar:chat-square-question-mark-line-duotone', tooltip: 'has unresolved discussions, including yours'}
     }
     if (comments.ownResolvedCount > 0) {
         return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
