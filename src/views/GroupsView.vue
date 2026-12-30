@@ -72,7 +72,8 @@
 import {onMounted, ref, computed} from 'vue'
 import {useFavicon, useIntervalFn, useNow} from '@vueuse/core'
 import {Group, MergeRequest} from '../model/mr.ts'
-import axios from "axios";
+import {getMergeRequests} from '../api/mr.ts'
+import {apiErrorMessage} from '../api/client.ts'
 import {useWebNotification, useStorage} from '@vueuse/core'
 import {useMrFilter} from "../stores/mrFilter.ts";
 import {useMrUpdate} from "../stores/mrUpdate.ts";
@@ -118,19 +119,13 @@ defineExpose({
 })
 
 
-async function getMergeRequests(): Promise<Group[]> {
-  let resp = await axios.post(
-      'http://localhost:8082/mr/v1/GetMergeRequests',
-      {
-        'filter': {
-          showOnlyMine: mrFilter.showOnlyMine,
-          skipApprovedByMe: mrFilter.skipApprovedByMe,
-          butStillShowMine: mrFilter.butStillShowMine,
-          doNotShowDrafts: mrFilter.doNotShowDrafts,
-        },
-      },
-  )
-  return resp.data.groups;
+function loadMergeRequests(): Promise<Group[]> {
+  return getMergeRequests({
+    showOnlyMine: mrFilter.showOnlyMine,
+    skipApprovedByMe: mrFilter.skipApprovedByMe,
+    butStillShowMine: mrFilter.butStillShowMine,
+    doNotShowDrafts: mrFilter.doNotShowDrafts,
+  })
 }
 
 const reloadActivityRunning = ref(false)
@@ -161,7 +156,7 @@ function reload() {
 
   useLogger().debug('start loading MRs')
 
-  getMergeRequests().then((res) => {
+  loadMergeRequests().then((res) => {
     groups.value = res
 
     currentMRs.value = []
@@ -189,10 +184,7 @@ function reload() {
 
     updateActivity('')
   }).catch((err: any) => {
-    let msg = err.message
-    if (err.response) {
-      msg = err.response.data.message
-    }
+    const msg = apiErrorMessage(err)
     const toast = useToast()
     toast.add({
       title: 'Error',

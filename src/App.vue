@@ -79,6 +79,12 @@
         </UPopover>
       </div>
       <UColorModeButton variant="ghost" size="lg" color="secondary"/>
+      <UButton
+          color="secondary" variant="ghost"
+          :icon="'i-solar:settings-linear'"
+          aria-label="Settings"
+          @click="openSettings()"
+      />
       <UBadge color="neutral" variant="outline">{{ version.currentVersion }}</UBadge>
       <UPopover mode="hover" v-if="version.update.version" :ui="{ content: 'p-2 z-25' }">
         <UButton
@@ -112,18 +118,21 @@
     <KeepAlive>
       <GroupsView ref="groupsViewComponent"/>
     </KeepAlive>
+    <SettingsModal v-model:open="settingsOpen" @saved="groupsViewComponent?.reload()"/>
   </UApp>
 </template>
 
 <script setup lang="ts">
 
 import {ref, computed, onMounted} from "vue";
-import axios from "axios";
 
 import VueMarkdown from 'vue-markdown-render'
 import {useClipboard} from '@vueuse/core'
 
 import GroupsView from "./views/GroupsView.vue";
+import SettingsModal from "./components/settings/SettingsModal.vue";
+import {getVersion} from "./api/version.ts";
+import {VersionInfo} from "./model/version.ts";
 import {useMrFilter} from "./stores/mrFilter.ts";
 import {version as uiVersion} from '../package.json'
 
@@ -134,6 +143,8 @@ const mrFilter = useMrFilter()
 
 const filterPopupOpen = ref(false)
 
+const settingsOpen = ref(false)
+
 const installNewVersion = computed(() =>
     'go install github.com/vlanse/glmr/cmd/glmr@' + version.value.update.version
 )
@@ -143,7 +154,7 @@ defineShortcuts({
   r: () => {
     groupsViewComponent.value.reload()
   },
-  к: () => {
+  "к": () => {
     groupsViewComponent.value.reload()
   },
 })
@@ -154,6 +165,10 @@ function applyFilters() {
     return
   }
   groupsViewComponent.value.reload()
+}
+
+function openSettings() {
+  settingsOpen.value = true
 }
 
 function formatTimeInterval(sec: number, truncateSecs: boolean): string {
@@ -183,18 +198,7 @@ function formatTimeInterval(sec: number, truncateSecs: boolean): string {
   return `${sec}s`
 }
 
-class updateInfo {
-  version: string = ""
-  releaseNotes: string = ""
-  error: string = ""
-}
-
-class versionInfo {
-  currentVersion: string = ""
-  update: updateInfo = new updateInfo()
-}
-
-const version = ref<versionInfo>(new versionInfo())
+const version = ref<VersionInfo>(new VersionInfo())
 
 onMounted(() => {
   checkVersion()
@@ -227,14 +231,6 @@ function checkVersion() {
       })
     }
   })
-}
-
-async function getVersion(): Promise<versionInfo> {
-  let resp = await axios.post(
-      'http://localhost:8082/version/v1/GetVersion',
-      {},
-  )
-  return resp.data;
 }
 
 </script>

@@ -1,2 +1,10 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+/* the project lines and the line of their field names share these columns */
+@utility project-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 2fr) 8rem 2.5rem;
+    column-gap: 0.5rem;
+    align-items: start;
+}
