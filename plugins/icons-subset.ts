@@ -1,9 +1,11 @@
 import type {Plugin} from 'vite'
 import {getIcons} from '@iconify/utils'
 import type {IconifyJSON} from '@iconify/vue'
-import solar from '@iconify-json/solar/icons.json' with {type: 'json'}
-import iconoir from '@iconify-json/iconoir/icons.json' with {type: 'json'}
-import lucide from '@iconify-json/lucide/icons.json' with {type: 'json'}
+
+// the typed entries rather than icons.json: the IDE's language service types the 12 MB solar JSON module as {}
+import {icons as solar} from '@iconify-json/solar'
+import {icons as iconoir} from '@iconify-json/iconoir'
+import {icons as lucide} from '@iconify-json/lucide'
 
 // Icons are bundled into the app (see src/icons.ts) instead of being fetched from
 // api.iconify.design at runtime. Names are given without the collection prefix.
@@ -15,6 +17,8 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'sun-linear', 'moon-stars-linear', // theme toggle, referenced again in ui.icons of vite.config.ts
             'add-circle-linear',
             'arrow-right-up-linear',
+            'bell-line-duotone',
+            'bell-off-line-duotone',
             'bolt-linear',
             'chat-square-check-line-duotone',
             'chat-square-line-line-duotone',

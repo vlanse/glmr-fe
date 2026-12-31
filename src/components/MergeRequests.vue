@@ -323,13 +323,13 @@ const columns: TableColumn<MergeRequest>[] = [
       }
 
       if (mr.comments && mr.comments.unresolvedCount > 0) {
-        const {icon, tooltip} = commentsState(mr.comments)
+        const {icon, iconClass, tooltip} = commentsState(mr.comments)
         children.push(
             h('div', {class: 'flex flex-row gap-x-1'},
                 [
                   h('div', {}, mr.comments.unresolvedCount),
                   h(TooltipComponent, {text: tooltip, ui: {content: 'z-25'}},
-                      () => [h(IconComponent, {name: icon, class: 'size-5 text-neutral'},)],
+                      () => [h(IconComponent, {name: icon, class: 'size-5 ' + iconClass},)],
                   )
                 ],
             )
@@ -397,17 +397,26 @@ const columns: TableColumn<MergeRequest>[] = [
   }
 ]
 
-function commentsState(comments: Comments): { icon: string, tooltip: string } {
+function commentsState(comments: Comments): { icon: string, iconClass: string, tooltip: string } {
   if (comments.ownUnresolvedCount > 0) {
     return {
       icon: 'i-solar:chat-square-question-mark-line-duotone',
+      iconClass: 'text-warning',
       tooltip: 'has unresolved discussions, including yours'
     }
   }
   if (comments.ownResolvedCount > 0) {
-    return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
+    return {
+      icon: 'i-solar:chat-square-check-line-duotone',
+      iconClass: 'text-neutral',
+      tooltip: 'has unresolved discussions, yours are resolved'
+    }
   }
-  return {icon: 'i-solar:chat-square-line-line-duotone', tooltip: 'has unresolved discussions'}
+  return {
+    icon: 'i-solar:chat-square-line-line-duotone',
+    iconClass: 'text-neutral',
+    tooltip: 'has unresolved discussions'
+  }
 }
 
 function onSelect(_: Event, row: TableRow<MergeRequest>,) {

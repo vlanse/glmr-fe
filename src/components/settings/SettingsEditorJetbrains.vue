@@ -28,7 +28,7 @@
 
     <div v-if="noticeVisible" class="pl-3 border-l-2 border-default text-sm text-muted">
       <p>
-        Install the plugin: in the IDE open <i>Settings | Plugins | ⚙ | Manage Plugin Repositories</i>, add
+        Install the plugin: in the IDE open "Settings | Plugins | ⚙ | Manage Plugin Repositories", add repository
         <span class="inline-flex items-center gap-1">
           <code>{{ pluginRepositoryUrl }}</code>
           <UButton
@@ -36,8 +36,8 @@
               icon="i-solar:copy-line-duotone" aria-label="Copy the plugin repository URL"
               @click="copy()"
           />
-        </span>
-        and install <b>GLMR Bridge</b> from the Marketplace. glmr has to be running at that moment.
+        </span><br/>
+        and install GLMR Bridge plugin from the Marketplace. glmr has to be running at that moment.
       </p>
     </div>
   </div>

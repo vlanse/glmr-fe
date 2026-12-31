@@ -13,6 +13,10 @@
           item: 'border-0',
         }"
       >
+        <template #leading="{ item }">
+          <GroupMute :name="item.name"/>
+        </template>
+
         <template #default="{ item }">
           <div class="flex flex-row justify-center ml-2 gap-5 items-center">
             <div class="justify-self-center text-left p-1 min-w-40">{{ item.name }}</div>
@@ -77,12 +81,15 @@ import {apiErrorMessage} from '../api/client.ts'
 import {useWebNotification, useStorage} from '@vueuse/core'
 import {useMrFilter} from "../stores/mrFilter.ts";
 import {useMrUpdate} from "../stores/mrUpdate.ts";
+import {useGroupMute} from "../stores/groupMute.ts";
 import {useLogger} from "../composables/useLogger.ts";
 
 const activeGroups = useStorage('activeGroups', [])
 const groups = ref<Group[]>([])
 
 const mrFilter = useMrFilter()
+const mrUpdate = useMrUpdate()
+const groupMute = useGroupMute()
 
 const progress = ref<number | null>(0)
 
@@ -94,9 +101,13 @@ const now = computed<number>(() =>
     useNow({interval: 1000}).value.getTime() / 1000
 )
 
-const currentMRs = ref<MergeRequest[]>([])
-
-const favicon = computed(() => useMrUpdate().countFreshMRs(currentMRs.value) == 0 ? 'logo.png' : 'logo-chip.png')
+// a muted group is out of the favicon chip as well as out of the notification
+const favicon = computed(() => {
+  const fresh = groups.value
+      .filter((group) => !groupMute.isMuted(group.name))
+      .reduce((count, group) => count + mrUpdate.countFreshMRs(group.mergeRequests), 0)
+  return fresh == 0 ? 'logo.png' : 'logo-chip.png'
+})
 useFavicon(favicon)
 
 
@@ -159,18 +170,19 @@ function reload() {
   loadMergeRequests().then((res) => {
     groups.value = res
 
-    currentMRs.value = []
-    const mrUpdate = useMrUpdate()
-    let hasFirstSeen: boolean = false
+    let notify: boolean = false
     res.forEach((group: Group) => {
+      const muted = groupMute.isMuted(group.name)
       group.mergeRequests.forEach((mr: MergeRequest) => {
-        hasFirstSeen = mrUpdate.addMRInfo(mr)
-        currentMRs.value.push(mr)
+        // a muted group still gets its freshness marks, it only stays out of the notification
+        if (mrUpdate.addMRInfo(mr) && !muted) {
+          notify = true
+        }
       })
     })
     mrUpdate.cleanupOldMRs()
 
-    if (hasFirstSeen) {
+    if (notify) {
       const notification = useWebNotification({
         title: 'New MRs for review appeared',
         dir: 'auto', lang: 'en', renotify: false, tag: 'new mr',
