@@ -14,6 +14,7 @@ declare module 'vue' {
     Counter: typeof import('./src/components/Counter.vue')['default']
     DiffSummary: typeof import('./src/components/DiffSummary.vue')['default']
     DragHandle: typeof import('./src/components/DragHandle.vue')['default']
+    GroupMute: typeof import('./src/components/GroupMute.vue')['default']
     MergeRequests: typeof import('./src/components/MergeRequests.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

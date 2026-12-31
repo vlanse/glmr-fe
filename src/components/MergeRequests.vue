@@ -16,7 +16,8 @@
 <script setup lang="ts">
 import {h, resolveComponent} from 'vue'
 import type {TableColumn, TableRow} from '@nuxt/ui'
-import {MergeRequest, User, Issue, Link, Comments} from '../model/mr.ts'
+import {MergeRequest, User, Link, Comments} from '../model/mr.ts'
+import {splitTitle} from '../domain/mr.ts'
 import {useMrUpdate} from "../stores/mrUpdate.ts";
 import {useOpenProject} from '../composables/useOpenProject.ts'
 
@@ -166,23 +167,6 @@ const columns: TableColumn<MergeRequest>[] = [
 
       let children: any[] = []
 
-      mr.issues?.forEach((issue: Issue) => {
-        children.push(
-            h(
-                TooltipComponent,
-                {text: 'open ticket ' + issue.key, ui: {content: 'z-25'}},
-                [h(ButtonComponent, {
-                  class: 'size-5 m-0 p-0',
-                  color: 'text-neutral',
-                  variant: 'ghost',
-                  icon: "i-solar:ticket-line-duotone",
-                  to: issue.url,
-                  target: "_blank",
-                })],
-            )
-        )
-      })
-
       if (mr.status.editorAvailable) {
         // the call may take seconds while the IDE is found and asked
         const pending = isOpen(mr)
@@ -242,12 +226,13 @@ const columns: TableColumn<MergeRequest>[] = [
       }
 
       children.push(
-          h('a', {
-                href: mr.url,
-                target: "_blank",
-                onClick: () => mrUpdate.markMRViewed(mr),
-                class: 'light:text-gray-700 truncate',
-              }, mr.description,
+          h('div', {class: 'light:text-gray-700 truncate'},
+              splitTitle(mr.description, mr.issues).map(({text, issueUrl}) => {
+                const link = issueUrl === undefined
+                    ? {href: mr.url, onClick: () => mrUpdate.markMRViewed(mr)}
+                    : {href: issueUrl, class: 'hover:underline hover:text-primary'}
+                return h('a', {target: "_blank", ...link}, text)
+              })
           )
       )
 
@@ -413,13 +398,16 @@ const columns: TableColumn<MergeRequest>[] = [
 ]
 
 function commentsState(comments: Comments): { icon: string, tooltip: string } {
-    if (comments.ownUnresolvedCount > 0) {
-        return {icon: 'i-solar:chat-square-question-mark-line-duotone', tooltip: 'has unresolved discussions, including yours'}
+  if (comments.ownUnresolvedCount > 0) {
+    return {
+      icon: 'i-solar:chat-square-question-mark-line-duotone',
+      tooltip: 'has unresolved discussions, including yours'
     }
-    if (comments.ownResolvedCount > 0) {
-        return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
-    }
-    return {icon: 'i-solar:chat-square-line-line-duotone', tooltip: 'has unresolved discussions'}
+  }
+  if (comments.ownResolvedCount > 0) {
+    return {icon: 'i-solar:chat-square-check-line-duotone', tooltip: 'has unresolved discussions, yours are resolved'}
+  }
+  return {icon: 'i-solar:chat-square-line-line-duotone', tooltip: 'has unresolved discussions'}
 }
 
 function onSelect(_: Event, row: TableRow<MergeRequest>,) {

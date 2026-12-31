@@ -17,9 +17,15 @@ lerna-debug.log*
 
 # AI agents: their memory and session state belong to the machine, not to the project
 .memory
-.opencode/
-.planning/
+.planning
+.opencode
+.vscode
 
+.planning
+.opencode
+.vscode
+
+# Editor directories and files
 # IDE and editor
 .idea/
 .vscode/*

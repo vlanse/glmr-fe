@@ -41,7 +41,6 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'settings-linear',
             'square-share-line-linear',
             'stop-circle-line-duotone',
-            'ticket-line-duotone',
             'trash-bin-trash-linear',
         ],
     },
