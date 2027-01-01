@@ -21,7 +21,6 @@ const NEEDED_ICONS: Record<string, { collection: IconifyJSON, names: string[] }>
             'bell-off-line-duotone',
             'bolt-linear',
             'chat-square-check-line-duotone',
-            'chat-square-line-line-duotone',
             'chat-square-question-mark-line-duotone',
             'check-circle-linear',
             'cloud-bolt-minimalistic-line-duotone',

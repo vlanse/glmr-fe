@@ -322,14 +322,15 @@ const columns: TableColumn<MergeRequest>[] = [
         )
       }
 
-      if (mr.comments && mr.comments.unresolvedCount > 0) {
-        const {icon, iconClass, tooltip} = commentsState(mr.comments)
+      const state = commentsState(mr.comments)
+      if (state) {
+        const counter = state.unresolved > 0 ? [h('div', {}, state.unresolved)] : []
         children.push(
             h('div', {class: 'flex flex-row gap-x-1'},
                 [
-                  h('div', {}, mr.comments.unresolvedCount),
-                  h(TooltipComponent, {text: tooltip, ui: {content: 'z-25'}},
-                      () => [h(IconComponent, {name: icon, class: 'size-5 ' + iconClass},)],
+                  ...counter,
+                  h(TooltipComponent, {text: state.tooltip, ui: {content: 'z-25'}},
+                      () => [h(IconComponent, {name: state.icon, class: 'size-5 ' + state.iconClass},)],
                   )
                 ],
             )
@@ -397,25 +398,51 @@ const columns: TableColumn<MergeRequest>[] = [
   }
 ]
 
-function commentsState(comments: Comments): { icon: string, iconClass: string, tooltip: string } {
-  if (comments.ownUnresolvedCount > 0) {
+
+function commentsState(comments?: Comments): {
+  icon: string,
+  iconClass: string,
+  unresolved: number,
+  tooltip: string
+} | undefined {
+  if (!comments) {
+    return undefined
+  }
+  const {resolvedCount, unresolvedCount, ownResolvedCount, ownUnresolvedCount} = comments
+  const total = resolvedCount + unresolvedCount
+  if (total === 0) {
+    return undefined
+  }
+  const discussions = `${total} ${total === 1 ? 'discussion' : 'discussions'}`
+  if (ownUnresolvedCount > 0) {
     return {
       icon: 'i-solar:chat-square-question-mark-line-duotone',
       iconClass: 'text-warning',
-      tooltip: 'has unresolved discussions, including yours'
+      unresolved: unresolvedCount,
+      tooltip: `${discussions}, some unresolved, including yours`
     }
   }
-  if (comments.ownResolvedCount > 0) {
+  if (ownResolvedCount > 0) {
     return {
       icon: 'i-solar:chat-square-check-line-duotone',
+      iconClass: 'text-success',
+      unresolved: unresolvedCount,
+      tooltip: `${discussions}, yours are resolved`
+    }
+  }
+  if (unresolvedCount > 0) {
+    return {
+      icon: 'i-solar:chat-square-question-mark-line-duotone',
       iconClass: 'text-neutral',
-      tooltip: 'has unresolved discussions, yours are resolved'
+      unresolved: unresolvedCount,
+      tooltip: `${discussions}, some unresolved`
     }
   }
   return {
-    icon: 'i-solar:chat-square-line-line-duotone',
+    icon: 'i-solar:chat-square-check-line-duotone',
     iconClass: 'text-neutral',
-    tooltip: 'has unresolved discussions'
+    unresolved: 0,
+    tooltip: `${discussions}, all resolved`
   }
 }
 
